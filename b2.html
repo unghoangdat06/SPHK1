@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" />
+    <link rel="stylesheet" href="b2.css" />
+    <title>Hệ Thống Quản Lý</title>
+</head>
+
+<body>
+    <div class="container" id="container">
+        <div class="form-container sign-up">
+            <form id="form-register">
+                <h1>Tạo tài khoản</h1>
+                <div class="social-icons">
+                    <a href="#" class="icon"><i class="fa-brands fa-google-plus-g"></i></a>
+                    <a href="#" class="icon"><i class="fa-brands fa-facebook-f"></i></a>
+                    <a href="#" class="icon"><i class="fa-brands fa-github"></i></a>
+                    <a href="#" class="icon"><i class="fa-brands fa-linkedin-in"></i></a>
+                </div>
+                <span>Đăng ký tài khoản User</span>
+                <input id="reg-username" type="text" placeholder="Tên đăng nhập (Username)" required />
+                <input id="reg-password" type="password" placeholder="Mật khẩu" required />
+                <button type="submit">Đăng Kí</button>
+            </form>
+        </div>
+
+        <div class="form-container sign-in">
+            <form id="form-login">
+                <h1>Đăng Nhập</h1>
+                <div class="social-icons">
+                    <a href="#" class="icon"><i class="fa-brands fa-google-plus-g"></i></a>
+                    <a href="#" class="icon"><i class="fa-brands fa-facebook-f"></i></a>
+                    <a href="#" class="icon"><i class="fa-brands fa-github"></i></a>
+                    <a href="#" class="icon"><i class="fa-brands fa-linkedin-in"></i></a>
+                </div>
+                <span>Sử dụng tài khoản của bạn</span>
+                <input id="login-username" type="text" placeholder="Username" required />
+                <input id="login-password" type="password" placeholder="Password" required />
+                <a href="#">Quên mật khẩu?</a>
+                <button type="submit">Đăng Nhập</button>
+            </form>
+        </div>
+
+        <div class="toggle-container">
+            <div class="toggle">
+                <div class="toggle-panel toggle-left">
+                    <h1>Chào mừng trở lại!</h1>
+                    <p>Điền thông tin cá nhân để sử dụng toàn bộ tính năng.</p>
+                    <button class="hidden" id="login">Đăng Nhập</button>
+                </div>
+                <div class="toggle-panel toggle-right">
+                    <h1>Xin chào!</h1>
+                    <p>Đăng ký tài khoản để trải nghiệm các tính năng.</p>
+                    <button class="hidden" id="register">Đăng Kí</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="main-dashboard" class="dashboard-wrapper hidden">
+        <nav class="sidebar">
+            <div class="user-info">
+                <i class="fa-solid fa-user-circle fa-3x"></i>
+                <h3 id="current-user-name">User</h3>
+                <span id="current-user-role">Role</span>
+            </div>
+            <ul class="menu">
+                <li onclick="app.renderHome()"><i class="fa-solid fa-house"></i> Bảng tin</li>
+                <li id="menu-admin-users" class="hidden" onclick="app.renderAdminUsers()"><i class="fa-solid fa-users-gear"></i> QL Tài khoản</li>
+                <li id="menu-my-posts" onclick="app.renderMyPosts()"><i class="fa-solid fa-file-pen"></i> Bài của tôi</li>
+                
+                <li onclick="app.renderStats()"><i class="fa-solid fa-chart-pie"></i> Thống kê</li>
+                <li onclick="app.logout()"><i class="fa-solid fa-right-from-bracket"></i> Đăng xuất</li>
+            </ul>
+        </nav>
+        
+        <main class="content">
+            <div id="content-body">
+                </div>
+        </main>
+    </div>
+
+    <script src="b2.js"></script>
+</body>
+</html>

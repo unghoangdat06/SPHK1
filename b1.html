@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CMS Student Project</title>
+    <style>
+        /* --- CSS: Giao diện --- */
+        :root {
+            --primary: #2563eb;
+            --secondary: #64748b;
+            --bg: #f1f5f9;
+            --surface: #ffffff;
+            --danger: #ef4444;
+            --success: #22c55e;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background-color: var(--bg); color: #333; line-height: 1.6; }
+
+        /* Utilities */
+        .hidden { display: none !important; }
+        .btn { padding: 8px 16px; border: none; border-radius: 4px; cursor: pointer; font-weight: 500; transition: 0.2s; }
+        .btn-primary { background-color: var(--primary); color: white; }
+        .btn-danger { background-color: var(--danger); color: white; }
+        .btn-success { background-color: var(--success); color: white; }
+        .btn:hover { opacity: 0.9; }
+        input, select, textarea { width: 100%; padding: 10px; margin-bottom: 10px; border: 1px solid #ccc; border-radius: 4px; }
+        
+        /* Layout */
+        .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+        
+        /* Auth Screen */
+        .auth-container { max-width: 400px; margin: 100px auto; background: var(--surface); padding: 30px; border-radius: 8px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); }
+        .auth-tabs { display: flex; margin-bottom: 20px; border-bottom: 1px solid #ddd; }
+        .auth-tab { flex: 1; padding: 10px; text-align: center; cursor: pointer; }
+        .auth-tab.active { border-bottom: 2px solid var(--primary); color: var(--primary); font-weight: bold; }
+
+        /* Main App */
+        header { background: var(--surface); padding: 15px 0; box-shadow: 0 1px 3px rgba(0,0,0,0.1); margin-bottom: 20px; }
+        .nav-bar { display: flex; justify-content: space-between; align-items: center; }
+        .nav-links button { background: none; border: none; margin-left: 15px; font-size: 16px; cursor: pointer; color: var(--secondary); }
+        .nav-links button.active { color: var(--primary); font-weight: bold; }
+
+        /* Cards & Grid */
+        .grid-layout { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; }
+        .card { background: var(--surface); padding: 20px; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); position: relative;}
+        .card-header { display: flex; justify-content: space-between; margin-bottom: 10px; font-size: 0.9em; color: var(--secondary); }
+        .card h3 { margin-bottom: 10px; color: var(--primary); }
+        .status-badge { padding: 2px 8px; border-radius: 12px; font-size: 0.8em; }
+        .status-public { background: #dcfce7; color: #166534; }
+        .status-private { background: #fee2e2; color: #991b1b; }
+
+        /* Tables */
+        table { width: 100%; border-collapse: collapse; background: var(--surface); }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #ddd; }
+        th { background-color: #f8fafc; }
+
+        /* Actions */
+        .interaction-bar { margin-top: 15px; padding-top: 10px; border-top: 1px solid #eee; display: flex; gap: 15px; align-items: center; }
+        .like-btn { cursor: pointer; color: var(--secondary); display: flex; align-items: center; gap: 5px; }
+        .like-btn.liked { color: var(--primary); font-weight: bold; }
+        
+        /* Modal */
+        .modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); display: flex; justify-content: center; align-items: center; z-index: 1000; }
+        .modal-content { background: white; padding: 20px; border-radius: 8px; width: 500px; max-width: 90%; max-height: 90vh; overflow-y: auto; }
+        .comment-list { margin-top: 15px; max-height: 200px; overflow-y: auto; background: #f8fafc; padding: 10px; border-radius: 4px; }
+        .comment-item { margin-bottom: 8px; font-size: 0.9em; border-bottom: 1px solid #eee; padding-bottom: 5px; }
+    </style>
+</head>
+<body>
+
+    <div id="auth-section" class="container">
+        <div class="auth-container">
+            <h2 style="text-align: center; margin-bottom: 20px;">Hệ Thống CMS</h2>
+            <div class="auth-tabs">
+                <div class="auth-tab active" onclick="switchAuthTab('login')">Đăng nhập</div>
+                <div class="auth-tab" onclick="switchAuthTab('register')">Đăng ký</div>
+            </div>
+
+            <div id="login-form">
+                <input type="text" id="login-username" placeholder="Tên đăng nhập">
+                <input type="password" id="login-password" placeholder="Mật khẩu">
+                <button class="btn btn-primary" style="width: 100%" onclick="handleLogin()">Đăng nhập</button>
+            </div>
+
+            <div id="register-form" class="hidden">
+                <input type="text" id="reg-username" placeholder="Tên đăng nhập mới">
+                <input type="password" id="reg-password" placeholder="Mật khẩu">
+                <p style="font-size: 0.8em; color: gray; margin-bottom: 10px;">* Chỉ đăng ký được tài khoản User.</p>
+                <button class="btn btn-success" style="width: 100%" onclick="handleRegister()">Đăng ký</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="main-app" class="hidden">
+        <header>
+            <div class="container nav-bar">
+                <h3 id="welcome-msg">Xin chào, User</h3>
+                <div class="nav-links" id="nav-links">
+                    </div>
+                <button class="btn btn-danger" onclick="handleLogout()">Đăng xuất</button>
+            </div>
+        </header>
+
+        <div class="container" id="content-area">
+            </div>
+    </div>
+
+    <div id="modal" class="hidden modal">
+        <div class="modal-content">
+            <h3 id="modal-title" style="margin-bottom: 15px;">Tiêu đề Modal</h3>
+            <div id="modal-body"></div>
+            <div style="margin-top: 15px; text-align: right;">
+                <button class="btn" onclick="closeModal()">Đóng</button>
+                <button id="modal-action-btn" class="btn btn-primary hidden">Lưu</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * --- JAVASCRIPT LOGIC ---
+         */
+
+        // 1. CẤU HÌNH & KHỞI TẠO DỮ LIỆU
+        const KEYS = {
+            USERS: 'cms_users',
+            POSTS: 'cms_posts',
+            SESSION: 'cms_session'
+        };
+
+        // Khởi tạo dữ liệu mẫu nếu chưa có
+        function initData() {
+            if (!localStorage.getItem(KEYS.USERS)) {
+                const initialUsers = [
+                    { username: 'admin', password: '123', role: 'admin', createdAt: new Date().toISOString() },
+                    { username: 'user1', password: '123', role: 'user', createdAt: new Date().toISOString() }
+                ];
+                localStorage.setItem(KEYS.USERS, JSON.stringify(initialUsers));
+            }
+            if (!localStorage.getItem(KEYS.POSTS)) {
+                localStorage.setItem(KEYS.POSTS, JSON.stringify([]));
+            }
+        }
+        initData();
+
+        // Helpers lấy/lưu data
+        const getLocal = (key) => JSON.parse(localStorage.getItem(key)) || [];
+        const setLocal = (key, data) => localStorage.setItem(key, JSON.stringify(data));
+        const getCurrentUser = () => JSON.parse(sessionStorage.getItem(KEYS.SESSION));
+
+        // State quản lý view hiện tại
+        let currentView = ''; 
+
+        // 2. CHỨC NĂNG AUTH (Đăng ký, Đăng nhập, Đăng xuất)
+        function switchAuthTab(tab) {
+            document.getElementById('login-form').classList.toggle('hidden', tab !== 'login');
+            document.getElementById('register-form').classList.toggle('hidden', tab !== 'register');
+            document.querySelectorAll('.auth-tab').forEach(el => el.classList.remove('active'));
+            event.target.classList.add('active');
+        }
+
+        function handleRegister() {
+            const u = document.getElementById('reg-username').value.trim();
+            const p = document.getElementById('reg-password').value.trim();
+            if (!u || !p) return alert("Vui lòng nhập đủ thông tin!");
+
+            const users = getLocal(KEYS.USERS);
+            if (users.find(user => user.username === u)) return alert("Tên đăng nhập đã tồn tại!");
+
+            users.push({ username: u, password: p, role: 'user', createdAt: new Date().toISOString() });
+            setLocal(KEYS.USERS, users);
+            alert("Đăng ký thành công! Hãy đăng nhập.");
+            switchAuthTab('login');
+        }
+
+        function handleLogin() {
+            const u = document.getElementById('login-username').value.trim();
+            const p = document.getElementById('login-password').value.trim();
+            const users = getLocal(KEYS.USERS);
+            
+            const user = users.find(acc => acc.username === u && acc.password === p);
+            if (user) {
+                sessionStorage.setItem(KEYS.SESSION, JSON.stringify(user));
+                checkSession();
+            } else {
+                alert("Sai tên đăng nhập hoặc mật khẩu!");
+            }
+        }
+
+        function handleLogout() {
+            sessionStorage.removeItem(KEYS.SESSION);
+            checkSession();
+        }
+
+        function checkSession() {
+            const user = getCurrentUser();
+            if (user) {
+                document.getElementById('auth-section').classList.add('hidden');
+                document.getElementById('main-app').classList.remove('hidden');
+                document.getElementById('welcome-msg').innerText = `Xin chào, ${user.username} (${user.role})`;
+                renderNav(user);
+                // Mặc định vào trang phù hợp
+                if(user.role === 'admin') renderAdminUsers();
+                else renderPublicFeed();
+            } else {
+                document.getElementById('auth-section').classList.remove('hidden');
+                document.getElementById('main-app').classList.add('hidden');
+            }
+        }
+
+        // 3. ĐIỀU HƯỚNG & RENDER GIAO DIỆN
+        function renderNav(user) {
+            const nav = document.getElementById('nav-links');
+            nav.innerHTML = '';
+            
+            if (user.role === 'admin') {
+                nav.innerHTML += `<button onclick="renderAdminUsers()">Quản lý User</button>`;
+                nav.innerHTML += `<button onclick="renderStats()">Thống kê</button>`;
+            } else {
+                nav.innerHTML += `<button onclick="renderPublicFeed()">Bảng tin</button>`;
+                nav.innerHTML += `<button onclick="renderMyPosts()">Bài của tôi</button>`;
+                nav.innerHTML += `<button onclick="renderStats()">Thống kê</button>`;
+            }
+        }
+
+        // 4. CHỨC NĂNG ADMIN
+        function renderAdminUsers() {
+            const users = getLocal(KEYS.USERS);
+            const currentUser = getCurrentUser();
+            let html = `<h2>Danh sách tài khoản</h2>
+            <button class="btn btn-primary" style="margin: 15px 0" onclick="showCreateUserModal()">+ Tạo tài khoản mới</button>
+            <table>
+                <thead><tr><th>Username</th><th>Role</th><th>Ngày tạo</th><th>Hành động</th></tr></thead>
+                <tbody>`;
+            
+            users.forEach(u => {
+                const isMe = u.username === currentUser.username;
+                html += `<tr>
+                    <td>${u.username}</td>
+                    <td><span class="status-badge ${u.role === 'admin' ? 'status-private' : 'status-public'}">${u.role}</span></td>
+                    <td>${new Date(u.createdAt).toLocaleDateString()}</td>
+                    <td>
+                        ${!isMe ? `<button class="btn btn-danger" onclick="deleteUser('${u.username}')">Xóa</button>` : '<span style="color:gray">Đang login</span>'}
+                    </td>
+                </tr>`;
+            });
+            html += `</tbody></table>`;
+            document.getElementById('content-area').innerHTML = html;
+        }
+
+        function deleteUser(username) {
+            if (!confirm(`Bạn chắc chắn muốn xóa user: ${username}?`)) return;
+            let users = getLocal(KEYS.USERS);
+            users = users.filter(u => u.username !== username);
+            setLocal(KEYS.USERS, users);
+            // Xóa luôn bài viết của user này (logic dọn dẹp)
+            let posts = getLocal(KEYS.POSTS);
+            posts = posts.filter(p => p.author !== username);
+            setLocal(KEYS.POSTS, posts);
+            renderAdminUsers();
+        }
+
+        function showCreateUserModal() {
+            const formHtml = `
+                <input type="text" id="new-u" placeholder="Username">
+                <input type="password" id="new-p" placeholder="Password">
+                <select id="new-role"><option value="user">User</option><option value="admin">Admin</option></select>
+            `;
+            openModal("Tạo tài khoản mới", formHtml, () => {
+                const u = document.getElementById('new-u').value;
+                const p = document.getElementById('new-p').value;
+                const r = document.getElementById('new-role').value;
+                const users = getLocal(KEYS.USERS);
+                if (users.find(user => user.username === u)) return alert("User đã tồn tại");
+                users.push({ username: u, password: p, role: r, createdAt: new Date().toISOString() });
+                setLocal(KEYS.USERS, users);
+                closeModal();
+                renderAdminUsers();
+            });
+        }
+
+        // 5. CHỨC NĂNG USER - BẢNG TIN CHUNG
+        function renderPublicFeed() {
+            const posts = getLocal(KEYS.POSTS);
+            const currentUser = getCurrentUser();
+            // Lấy bài công khai + bài của chính mình (dù private)
+            const feed = posts.filter(p => p.status === 'public' || p.author === currentUser.username);
+            
+            // Sắp xếp mới nhất lên đầu
+            feed.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+
+            let html = `<h2>Bảng tin chung</h2><div class="grid-layout" style="margin-top:20px">`;
+            
+            if(feed.length === 0) html += `<p>Chưa có bài viết nào.</p>`;
+
+            feed.forEach(p => {
+                const isLiked = p.likes && p.likes.includes(currentUser.username);
+                const likeCount = p.likes ? p.likes.length : 0;
+                const commentCount = p.comments ? p.comments.length : 0;
+                
+                html += `
+                <div class="card">
+                    <div class="card-header">
+                        <span><strong>${p.author}</strong> - ${p.topic}</span>
+                        <span>${new Date(p.createdAt).toLocaleDateString()}</span>
+                    </div>
+                    <h3>${p.title}</h3>
+                    <p>${p.desc}</p>
+                    <div class="interaction-bar">
+                        <div class="like-btn ${isLiked ? 'liked' : ''}" onclick="toggleLike(${p.id})">
+                            <span>♥ ${likeCount} Like</span>
+                        </div>
+                        <div class="like-btn" onclick="showPostDetail(${p.id})">
+                            <span>💬 ${commentCount} Comment / Chi tiết</span>
+                        </div>
+                    </div>
+                </div>`;
+            });
+            html += `</div>`;
+            document.getElementById('content-area').innerHTML = html;
+        }
+
+        // 6. CHỨC NĂNG USER - QUẢN LÝ BÀI CỦA TÔI
+        function renderMyPosts() {
+            const currentUser = getCurrentUser();
+            const posts = getLocal(KEYS.POSTS);
+            const myPosts = posts.filter(p => p.author === currentUser.username);
+            
+            let html = `
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <h2>Bài viết của tôi</h2>
+                    <button class="btn btn-success" onclick="showPostForm()">+ Viết bài mới</button>
+                </div>
+                <div class="grid-layout" style="margin-top:20px">
+            `;
+
+            myPosts.forEach(p => {
+                html += `
+                <div class="card">
+                    <div class="card-header">
+                        <span class="status-badge ${p.status === 'public' ? 'status-public' : 'status-private'}">
+                            ${p.status === 'public' ? 'Công khai' : 'Riêng tư'}
+                        </span>
+                        <span>${p.topic}</span>
+                    </div>
+                    <h3>${p.title}</h3>
+                    <p>${p.desc}</p>
+                    <div style="margin-top: 15px; border-top: 1px solid #eee; padding-top: 10px;">
+                        <button class="btn btn-primary" onclick="showPostForm(${p.id})">Sửa</button>
+                        <button class="btn btn-danger" onclick="deletePost(${p.id})">Xóa</button>
+                    </div>
+                </div>`;
+            });
+            html += `</div>`;
+            document.getElementById('content-area').innerHTML = html;
+        }
+
+        // 7. XỬ LÝ POST (CRUD)
+        function showPostForm(editId = null) {
+            const posts = getLocal(KEYS.POSTS);
+            const post = editId ? posts.find(p => p.id === editId) : {};
+            
+            const formHtml = `
+                <input type="text" id="post-title" placeholder="Tiêu đề" value="${post.title || ''}">
+                <input type="text" id="post-topic" placeholder="Chủ đề" value="${post.topic || ''}">
+                <input type="text" id="post-desc" placeholder="Mô tả ngắn" value="${post.desc || ''}">
+                <textarea id="post-content" rows="5" placeholder="Nội dung chi tiết (HTML/Text)">${post.content || ''}</textarea>
+                <select id="post-status">
+                    <option value="public" ${post.status === 'public' ? 'selected' : ''}>Công khai</option>
+                    <option value="private" ${post.status === 'private' ? 'selected' : ''}>Riêng tư</option>
+                </select>
+            `;
+
+            openModal(editId ? "Sửa bài viết" : "Thêm bài viết mới", formHtml, () => {
+                const title = document.getElementById('post-title').value;
+                const topic = document.getElementById('post-topic').value;
+                const desc = document.getElementById('post-desc').value;
+                const content = document.getElementById('post-content').value;
+                const status = document.getElementById('post-status').value;
+                
+                if(!title || !content) return alert("Cần nhập tiêu đề và nội dung");
+
+                let allPosts = getLocal(KEYS.POSTS);
+                if (editId) {
+                    const idx = allPosts.findIndex(p => p.id === editId);
+                    if (idx !== -1) {
+                        allPosts[idx] = { ...allPosts[idx], title, topic, desc, content, status };
+                    }
+                } else {
+                    const newPost = {
+                        id: Date.now(),
+                        author: getCurrentUser().username,
+                        title, topic, desc, content, status,
+                        createdAt: new Date().toISOString(),
+                        likes: [],
+                        comments: []
+                    };
+                    allPosts.push(newPost);
+                }
+                setLocal(KEYS.POSTS, allPosts);
+                closeModal();
+                renderMyPosts();
+            });
+        }
+
+        function deletePost(id) {
+            if (!confirm("Xóa bài viết này?")) return;
+            let posts = getLocal(KEYS.POSTS);
+            posts = posts.filter(p => p.id !== id);
+            setLocal(KEYS.POSTS, posts);
+            renderMyPosts();
+        }
+
+        // 8. TƯƠNG TÁC (Like, Comment, Detail)
+        function toggleLike(postId) {
+            const currentUser = getCurrentUser();
+            let posts = getLocal(KEYS.POSTS);
+            const idx = posts.findIndex(p => p.id === postId);
+            if (idx === -1) return;
+
+            const post = posts[idx];
+            if (post.author === currentUser.username) return alert("Không thể like bài của chính mình!");
+
+            if (!post.likes) post.likes = [];
+            
+            if (post.likes.includes(currentUser.username)) {
+                post.likes = post.likes.filter(u => u !== currentUser.username); // Unlike
+            } else {
+                post.likes.push(currentUser.username); // Like
+            }
+            
+            posts[idx] = post;
+            setLocal(KEYS.POSTS, posts);
+            renderPublicFeed(); // Re-render để cập nhật số like
+        }
+
+        function showPostDetail(postId) {
+            const posts = getLocal(KEYS.POSTS);
+            const post = posts.find(p => p.id === postId);
+            if (!post) return;
+
+            const currentUser = getCurrentUser();
+            const commentsHtml = post.comments ? post.comments.map(c => 
+                `<div class="comment-item"><strong>${c.user}</strong>: ${c.text} <br><span style="font-size:0.7em;color:gray">${new Date(c.time).toLocaleString()}</span></div>`
+            ).join('') : '<p>Chưa có bình luận</p>';
+
+            const detailHtml = `
+                <div style="margin-bottom: 20px;">
+                    <p><strong>Chủ đề:</strong> ${post.topic}</p>
+                    <p><strong>Ngày tạo:</strong> ${new Date(post.createdAt).toLocaleString()}</p>
+                    <hr style="margin: 10px 0">
+                    <div>${post.content}</div>
+                </div>
+                <h4>Bình luận</h4>
+                <div class="comment-list">${commentsHtml}</div>
+                <div style="display:flex; margin-top:10px; gap: 5px;">
+                    <input type="text" id="new-comment" placeholder="Viết bình luận..." style="margin:0">
+                    <button class="btn btn-primary" onclick="addComment(${post.id})">Gửi</button>
+                </div>
+            `;
+            
+            // Mở modal nhưng không có nút "Lưu" (Action button hidden)
+            openModal(post.title, detailHtml, null);
+        }
+
+        function addComment(postId) {
+            const text = document.getElementById('new-comment').value.trim();
+            if (!text) return;
+            
+            let posts = getLocal(KEYS.POSTS);
+            const idx = posts.findIndex(p => p.id === postId);
+            if (idx === -1) return;
+
+            if (!posts[idx].comments) posts[idx].comments = [];
+            posts[idx].comments.push({
+                user: getCurrentUser().username,
+                text: text,
+                time: new Date().toISOString()
+            });
+
+            setLocal(KEYS.POSTS, posts);
+            closeModal();
+            showPostDetail(postId); // Mở lại modal để thấy comment mới
+        }
+
+        // 9. THỐNG KÊ
+        function renderStats() {
+            const users = getLocal(KEYS.USERS);
+            const posts = getLocal(KEYS.POSTS);
+            const currentUser = getCurrentUser();
+            
+            let html = `<h2>Thống kê hệ thống</h2>`;
+
+            if (currentUser.role === 'admin') {
+                const totalLikes = posts.reduce((sum, p) => sum + (p.likes ? p.likes.length : 0), 0);
+                const totalComments = posts.reduce((sum, p) => sum + (p.comments ? p.comments.length : 0), 0);
+                const publicPosts = posts.filter(p => p.status === 'public').length;
+
+                html += `
+                <div class="grid-layout">
+                    <div class="card"><h3>User</h3><h1>${users.filter(u => u.role === 'user').length}</h1></div>
+                    <div class="card"><h3>Tổng Bài viết</h3><h1>${posts.length}</h1></div>
+                    <div class="card"><h3>Bài Công khai</h3><h1>${publicPosts}</h1></div>
+                    <div class="card"><h3>Tương tác</h3><p>Like: ${totalLikes}</p><p>Comment: ${totalComments}</p></div>
+                </div>`;
+            } else {
+                const myPosts = posts.filter(p => p.author === currentUser.username);
+                const myPublic = myPosts.filter(p => p.status === 'public').length;
+                const myLikes = myPosts.reduce((sum, p) => sum + (p.likes ? p.likes.length : 0), 0);
+                const myComments = myPosts.reduce((sum, p) => sum + (p.comments ? p.comments.length : 0), 0);
+                
+                // Thống kê theo chủ đề
+                const topics = {};
+                myPosts.forEach(p => { topics[p.topic] = (topics[p.topic] || 0) + 1; });
+                const topicStr = Object.entries(topics).map(([k,v]) => `${k}: ${v}`).join(', ');
+
+                html += `
+                <div class="grid-layout">
+                    <div class="card"><h3>Tổng bài viết</h3><h1>${myPosts.length}</h1></div>
+                    <div class="card"><h3>Trạng thái</h3><p>Công khai: ${myPublic}</p><p>Riêng tư: ${myPosts.length - myPublic}</p></div>
+                    <div class="card"><h3>Tương tác nhận được</h3><p>Like: ${myLikes}</p><p>Comment: ${myComments}</p></div>
+                    <div class="card"><h3>Chủ đề</h3><p>${topicStr || 'Chưa có'}</p></div>
+                </div>`;
+            }
+            document.getElementById('content-area').innerHTML = html;
+        }
+
+        // 10. MODAL LOGIC (Dùng chung)
+        let currentModalAction = null;
+        function openModal(title, bodyHtml, actionCallback) {
+            document.getElementById('modal-title').innerText = title;
+            document.getElementById('modal-body').innerHTML = bodyHtml;
+            document.getElementById('modal').classList.remove('hidden');
+            
+            const btn = document.getElementById('modal-action-btn');
+            if (actionCallback) {
+                btn.classList.remove('hidden');
+                currentModalAction = actionCallback;
+                btn.onclick = currentModalAction;
+            } else {
+                btn.classList.add('hidden');
+                btn.onclick = null;
+            }
+        }
+
+        function closeModal() {
+            document.getElementById('modal').classList.add('hidden');
+        }
+        
+        // Khởi động
+        checkSession();
+
+    </script>
+</body>
+</html>
